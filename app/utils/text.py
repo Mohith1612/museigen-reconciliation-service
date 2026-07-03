@@ -2,6 +2,22 @@
 
 import re
 
+_WHITESPACE = re.compile(r"\s+")
+_CLAUSE_DELIMITERS = re.compile(r"[.;:]")
+
+
+def normalize_text(text: str) -> str:
+    """Lowercase and collapse whitespace, for stable substring comparison."""
+
+    return _WHITESPACE.sub(" ", text.lower()).strip()
+
+
+def split_clauses(text: str) -> list[str]:
+    """Split a note into clauses on sentence/clause boundaries."""
+
+    return [clause.strip() for clause in _CLAUSE_DELIMITERS.split(text) if clause.strip()]
+
+
 # Common corporate suffixes dropped when comparing entity names. We only use this
 # to *flag* likely duplicates, never to merge, so a short list is enough.
 _CORP_SUFFIXES = {
