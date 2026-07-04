@@ -88,13 +88,17 @@ def _dedupe(records: list[Record]) -> list[Record]:
 
 def _reconcile_status(ranked: list[Record]) -> ReconciledField[RecordStatus]:
     top = ranked[0]
-    return ReconciledField[RecordStatus](value=top.status, provenance=_provenance(top))
+    return ReconciledField[RecordStatus](
+        value=top.status, provenance=Provenance.from_record(top)
+    )
 
 
 def _reconcile_name(ranked: list[Record]) -> ReconciledField[str]:
     # Prefer the highest-ranked record that actually carries a name.
     chosen = next((r for r in ranked if r.entity_name), ranked[0])
-    return ReconciledField[str](value=chosen.entity_name, provenance=_provenance(chosen))
+    return ReconciledField[str](
+        value=chosen.entity_name, provenance=Provenance.from_record(chosen)
+    )
 
 
 def _attach_possible_duplicates(entities: list[ReconciledEntity]) -> None:
@@ -111,12 +115,3 @@ def _attach_possible_duplicates(entities: list[ReconciledEntity]) -> None:
         entity.possible_duplicates = sorted(
             eid for eid in by_name.get(norm, []) if eid != entity.entity_id
         )
-
-
-def _provenance(record: Record) -> Provenance:
-    return Provenance(
-        record_id=record.record_id,
-        source_id=record.source_id,
-        source_tier=record.source_tier,
-        observed_at=record.observed_at,
-    )

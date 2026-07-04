@@ -69,6 +69,15 @@ class Provenance(BaseModel):
     source_tier: int
     observed_at: datetime
 
+    @classmethod
+    def from_record(cls, record: Record) -> "Provenance":
+        return cls(
+            record_id=record.record_id,
+            source_id=record.source_id,
+            source_tier=record.source_tier,
+            observed_at=record.observed_at,
+        )
+
 
 T = TypeVar("T")
 
